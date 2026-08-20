@@ -95,7 +95,8 @@ def populate_db(
         datetime(2021, 8, 19),
     ]
 
-    # Deployments that caused a production failure, used for change failure rate
+    # Deployments that caused a production failure. Note the change failure rate
+    # metric itself is calculated from pull requests, not deployments.
     failed_dates = [
         datetime(2021, 6, 18),
         datetime(2021, 7, 14),
@@ -212,6 +213,7 @@ def populate_db(
         (datetime(2021, 8, 18), True),
     ]
 
+    extra_commit_seed = 100
     for date, failed in extra_pull_dates:
         pull_dict = {
             "category": "Pull Request",
@@ -220,7 +222,21 @@ def populate_db(
             "project_id": project.id,
         }
         work_item_data = WorkItemCreate(**pull_dict)
-        crud.create_work_item(db, work_item_data, project_auth_token)
+        extra_pull_id = crud.create_work_item(db, work_item_data, project_auth_token)
+
+        # A couple of commits per pull request so the lead time chart spans the
+        # same three months as the other charts
+        for days_before in (3, 1):
+            commit_dict = {
+                "sha": random_sha(extra_commit_seed),
+                "date": date - timedelta(days=days_before) + time_shift,
+                "author": "Gabe Geiger",
+                "work_item_id": extra_pull_id,
+            }
+            commit_crud.create_commit(
+                db, CommitCreate(**commit_dict), project_auth_token
+            )
+            extra_commit_seed += 1
 
     commit_dates = [
         datetime(2021, 8, 8),
