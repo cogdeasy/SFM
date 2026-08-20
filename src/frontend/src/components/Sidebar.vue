@@ -12,17 +12,27 @@
               mt-5
               text-2xl
               font-semibold
-              text-rrgrey-800
+              text-rrblue-800
             "
           >
-            DORA<br />Metrics
+            DORA<br />metrics
           </h1>
-          <p class="mx-auto mt-2 text-center text-rrblue-800 underline text-sm">
-            Learn More
-          </p>
-          <nav class="mt-5 flex-1 px-2 bg-white space-y-1">
-            <h1 class="flex justify-center">test</h1>
-            <!-- <LoadingModal v-else /> -->
+          <a
+            href="https://www.devops-research.com/research.html"
+            target="_blank"
+            rel="noopener"
+            class="mx-auto mt-2 text-center text-rrblue-800 underline text-sm"
+          >
+            Learn more
+          </a>
+          <nav class="mt-5 flex-1 px-4 bg-white space-y-3">
+            <p
+              v-for="metric in metrics"
+              :key="metric"
+              class="text-sm text-rrgrey-800"
+            >
+              {{ metric }}
+            </p>
           </nav>
         </div>
       </div>
@@ -31,30 +41,10 @@
 </template>
 
 <script setup lang="ts">
-import { defineComponent } from "vue";
-import { useClient, useQuery, defaultPlugins } from "villus";
-
-const authPlugin = ({ opContext }) => {
-  opContext.headers.Authorization = "";
-};
-
-useClient({
-  url: "https://api.github.com/graphql",
-  use: [authPlugin, ...defaultPlugins()],
-});
-const getData = `query {
-  organization(login: "rropen") {
-    repositories(first: 100, orderBy: {field: NAME, direction: ASC}) {
-      edges {
-        node {
-          name
-        }
-      }
-    }
-  }
-}`;
-const { data } = useQuery({
-  query: getData,
-});
-console.log(data.value);
+const metrics = [
+  "Deployment frequency",
+  "Time to restore service",
+  "Lead time for changes",
+  "Change failure rate",
+];
 </script>

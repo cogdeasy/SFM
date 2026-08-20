@@ -1,6 +1,6 @@
 <p>
-    <img alt="Rolls-Royce Logo" width="100" src="https://raw.githubusercontent.com/rropen/.github/main/img/logo.png"><br><br>
-    Dashboard for Rolls-Royce Software Factory Metrics
+    <img alt="Rolls-Royce Logo" width="100" src="docs/assets/rolls-royce-logo.png"><br><br>
+    Rolls-Royce Software Factory Metrics — DORA dashboard
 </p>
 
 <!-- Place any useful shield.io shields here.  Use the style=flat styling option. -->
@@ -40,7 +40,42 @@ Backend:
 
 ## Usage
 
-TBD
+Run the demo locally (Postgres in Docker, FastAPI backend, Vue frontend):
+
+```bash
+# 1. Database
+docker run -d --name sfm-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=sfm -p 5433:5432 postgres:13
+
+# 2. Backend (Python 3.9)
+cd src/backend
+cp .env.example .env   # set DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5433/sfm
+python -m venv .venv && .venv/bin/pip install -e .
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn sfm.main:app --host 0.0.0.0 --port 8181
+
+# 3. Seed demo DORA data (token from src/backend/.env: API_AUTH_TOKEN)
+curl -X POST -H "Authorization: Bearer XXXXXXXXXXX" localhost:8181/utilities/populate_mock_data
+
+# 4. Frontend (Node 16)
+cd src/frontend
+cp .env.local.example .env.local
+yarn install
+yarn serve   # http://localhost:3000
+```
+
+The mock data is shifted so the newest seeded event lands the day before today,
+so the dashboard always shows recent deployment frequency, lead time, time to
+restore service and change failure rate.
+
+## Design system dependency
+
+Upstream this app imported the header, footer and button components from the
+private `@rrglobal/vue-cobalt` package on GitHub Packages, which requires an
+internal Rolls-Royce npm token. This fork replaces those three components with
+local, public-dependency-only equivalents in
+`src/frontend/src/components/cobalt/` (`rrHeader.vue`, `rrFooter.vue`,
+`rrButton.vue`), so `yarn install` and `yarn build` work without any token. No
+npm registry or authentication settings were changed.
 
 ## Visibility
 

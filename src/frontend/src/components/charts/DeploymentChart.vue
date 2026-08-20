@@ -96,6 +96,7 @@ import axios from "axios";
 import { deploymentItem, infoForStatusItem } from "../../types";
 import infoModal from "../InfoModal.vue";
 import LoadingModal from "../LoadingModal.vue";
+import { rrChartGrid, rrChartTheme, rrColors } from "./rrChartTheme";
 // import.meta.env.MODE
 
 /* ----------------------------------------------
@@ -131,6 +132,7 @@ const chartOptions = ref({
   chart: {
     height: 350,
     type: "bar",
+    ...rrChartTheme,
     animations: {
       speed: 500,
       dynamicAnimation: {
@@ -142,6 +144,7 @@ const chartOptions = ref({
   dataLabels: {
     enabled: false,
   },
+  grid: rrChartGrid,
   xaxis: {
     type: "datetime",
   },
@@ -205,7 +208,7 @@ const deploymentsData = computed(() => {
     return [
       {
         name: "Daily Deployments",
-        color: "#10069f",
+        color: rrColors.blue,
         data: deployments.value.deployment_dates.map((a: any) => [
           new Date(a[0] * 1000),
           a[1],

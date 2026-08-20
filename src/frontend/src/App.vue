@@ -1,17 +1,13 @@
 <template>
-  <div class="bg-rrblue-800 min-h-full overflow-auto">
-    <div
-      id="app"
-      class="flex flex-col min-h-screen font-sans bg-rrgrey-200"
-      style="top: 50%"
-    >
+  <div class="bg-white min-h-full overflow-auto">
+    <div id="app" class="flex flex-col min-h-screen font-sans bg-white">
       <rrHeader
         :appTitleShort="appTitleShort"
         :appTitleLong="appTitleLong"
         :tabsText="tabsText"
         :tabLinks="tabLinks"
       />
-      <div class="page bg-rrgrey-200 min-h-full">
+      <div class="page flex-1 bg-white">
         <router-view />
       </div>
       <rrFooter appTitle="SFM" :appText="appText" />
@@ -20,8 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import { rrHeader } from "@rrglobal/vue-cobalt";
-import { rrFooter } from "@rrglobal/vue-cobalt";
+import { rrHeader, rrFooter } from "./components/cobalt";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 

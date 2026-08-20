@@ -38,7 +38,10 @@ def populate_db(
     Calling this endpoint creates a database at SFM/src/backend/sfm/issues.db. This database is set in .env and created in database.py. Sample work items, projects, and commits are generated to be used in metrics testing. A date offset can be manually set on the mock data to allow the dates of the data to be shifted nearer the current date for a more realistic mock data set.
 
     """
-    time_shift = timedelta(days=32)
+    # Shift the fixed mock dates so the newest one lands a day before today, keeping
+    # the seeded dashboard populated with recent data no matter when it is run.
+    last_mock_date = datetime(2021, 8, 19)
+    time_shift = datetime.utcnow() - last_mock_date - timedelta(days=1)
 
     # fIRST PROJECT: Create project to file deployments under:
     project_dict = {
@@ -92,15 +95,45 @@ def populate_db(
         datetime(2021, 8, 19),
     ]
 
+    # Deployments that caused a production failure. Note the change failure rate
+    # metric itself is calculated from pull requests, not deployments.
+    failed_dates = [
+        datetime(2021, 6, 18),
+        datetime(2021, 7, 14),
+        datetime(2021, 8, 11),
+        datetime(2021, 8, 18),
+    ]
+
     for date in dates:
         deployment_dict = {
             "category": "Deployment",
             "end_time": date
             + time_shift,  # ADDED TIME DELTA SHIFT TO BRING CLOSER TO CURRENT DATE
+            "failed": date in failed_dates,
             "project_id": project.id,
         }
 
         work_item_data = WorkItemCreate(**deployment_dict)
+        crud.create_work_item(db, work_item_data, project_auth_token)
+
+    # Closed production defects, used for time to restore service
+    defect_dates = [
+        (datetime(2021, 6, 18, 9), datetime(2021, 6, 18, 14)),
+        (datetime(2021, 7, 14, 8), datetime(2021, 7, 15, 10)),
+        (datetime(2021, 8, 11, 13), datetime(2021, 8, 11, 17)),
+        (datetime(2021, 8, 18, 7), datetime(2021, 8, 19, 9)),
+    ]
+
+    for issue_num, (start, end) in enumerate(defect_dates, start=1):
+        defect_dict = {
+            "category": "Production Defect",
+            "start_time": start + time_shift,
+            "end_time": end + time_shift,
+            "issue_num": issue_num,
+            "project_id": project.id,
+        }
+
+        work_item_data = WorkItemCreate(**defect_dict)
         crud.create_work_item(db, work_item_data, project_auth_token)
 
     # SECOND PROJECT
@@ -165,6 +198,46 @@ def populate_db(
         pull_req_work_items.append(work_item_id)
         proj_iter += 1
 
+    # Extra pull requests spread over the last three months, a few of which failed,
+    # so the change failure rate chart has data to plot.
+    extra_pull_dates = [
+        (datetime(2021, 6, 14), False),
+        (datetime(2021, 6, 18), True),
+        (datetime(2021, 6, 30), False),
+        (datetime(2021, 7, 8), False),
+        (datetime(2021, 7, 14), True),
+        (datetime(2021, 7, 26), False),
+        (datetime(2021, 8, 2), False),
+        (datetime(2021, 8, 11), True),
+        (datetime(2021, 8, 16), False),
+        (datetime(2021, 8, 18), True),
+    ]
+
+    extra_commit_seed = 100
+    for date, failed in extra_pull_dates:
+        pull_dict = {
+            "category": "Pull Request",
+            "end_time": date + time_shift,
+            "failed": failed,
+            "project_id": project.id,
+        }
+        work_item_data = WorkItemCreate(**pull_dict)
+        extra_pull_id = crud.create_work_item(db, work_item_data, project_auth_token)
+
+        # A couple of commits per pull request so the lead time chart spans the
+        # same three months as the other charts
+        for days_before in (3, 1):
+            commit_dict = {
+                "sha": random_sha(extra_commit_seed),
+                "date": date - timedelta(days=days_before) + time_shift,
+                "author": "Gabe Geiger",
+                "work_item_id": extra_pull_id,
+            }
+            commit_crud.create_commit(
+                db, CommitCreate(**commit_dict), project_auth_token
+            )
+            extra_commit_seed += 1
+
     commit_dates = [
         datetime(2021, 8, 8),
         datetime(2021, 8, 9),
@@ -201,7 +274,13 @@ def populate_db(
 
     all_work_items = crud.get_all(db)
 
-    if len(all_work_items) != (len(dates) + len(dates2) + len(pull_dates)):
+    if len(all_work_items) != (
+        len(dates)
+        + len(dates2)
+        + len(pull_dates)
+        + len(defect_dates)
+        + len(extra_pull_dates)
+    ):
         logger.debug(
             "Incorrect number of work items present. Clear database and rerun.",
         )

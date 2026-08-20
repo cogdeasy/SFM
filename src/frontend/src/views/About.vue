@@ -1,6 +1,8 @@
 <template>
   <div class="p-8">
-    <p class="text-bold font-bold pb-4">Software Factory Metrics</p>
+    <p class="text-bold font-bold pb-4 text-rrblue-800">
+      Rolls-Royce Software Factory Metrics
+    </p>
     <p>
       This web application provides a way for Rolls-Royce Software Factory to
       track and display it's DORA metrics in accordance with modern DevSecOps

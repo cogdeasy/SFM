@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { rrButton } from "@rrglobal/vue-cobalt";
+import { rrButton } from "./cobalt";
 import { infoForStatusItem } from "../types";
 import { PropType, onMounted, ref, computed } from "vue";
 
