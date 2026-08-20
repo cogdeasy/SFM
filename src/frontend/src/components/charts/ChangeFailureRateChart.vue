@@ -96,6 +96,7 @@ import axios from "axios";
 import { infoForStatusItem, changeFailureRateItem } from "../../types";
 import infoModal from "../InfoModal.vue";
 import LoadingModal from "../LoadingModal.vue";
+import { rrChartGrid, rrChartTheme, rrColors } from "./rrChartTheme";
 
 /* ----------------------------------------------
                   PROPS
@@ -132,10 +133,12 @@ const chartOptions = ref({
   chart: {
     height: 350,
     type: "line",
+    ...rrChartTheme,
   },
   dataLabels: {
     enabled: false,
   },
+  grid: rrChartGrid,
   xaxis: {
     type: "datetime",
   },
@@ -197,7 +200,7 @@ const changeFailureRateData = computed(() => {
     return [
       {
         name: "Change Failure Rate",
-        color: "#10069f",
+        color: rrColors.violet,
         data: changeFailureRate.value.daily_change_failure_rate.map(
           (a: any) => [new Date(a[0] * 1000), a[1]]
         ),

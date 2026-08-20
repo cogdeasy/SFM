@@ -1,10 +1,8 @@
 # build stage
 FROM node:16-slim as build
-ARG NODE_AUTH_TOKEN
 # ADD ./vite.config.js /src/
 ADD ./package.json /frontend/
 ADD ./yarn.lock /frontend/
-ADD ./.npmrc.ci /frontend/.npmrc
 WORKDIR /frontend
 RUN yarn
 COPY . .
